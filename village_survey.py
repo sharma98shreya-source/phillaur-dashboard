@@ -313,8 +313,7 @@ def prepare(raw: pd.DataFrame, cols: dict[str, str]) -> pd.DataFrame:
     d["shift_from"], d["shift_to"] = sh.map(lambda x: x[0]), sh.map(lambda x: x[1])
 
     def lead(r):
-        src = r.est_share or ({k: v / sum(r.group_counts.values()) for k, v in r.group_counts.items()}
-                              if r.group_counts else {})
+        src = r.est_share or {}
         src = {k: v for k, v in src.items() if k not in ("Undecided", "NOTA", "Other")}
         return max(src, key=src.get) if src else "—"
     d["lead"] = d.apply(lead, axis=1)
