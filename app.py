@@ -280,8 +280,9 @@ with tabs[0]:
         f"{booths_cov} booths covered")
     kpi(c[1], "Voters in these villages", fmt(v.voters.sum()) if v.voters.notna().any() else "—",
         "As noted by the teams (approx.)")
-    kpi(c[2], "People met in groups", fmt(v.people_met.sum()) if v.people_met.notna().any() else "—",
-        f"in {int(v.groups_n.sum()) if v.groups_n.notna().any() else '—'} groups")
+    top_issue = v.issues.explode().dropna().value_counts()
+    kpi(c[2], "Biggest problem", top_issue.index[0] if len(top_issue) else "—",
+        f"raised in {top_issue.iloc[0]} of {len(v)} villages" if len(top_issue) else "", GOLD)
     lead_counts = v.lead.value_counts()
     kpi(c[3], "AAP ahead in", f"{int(lead_counts.get('AAP', 0))}<small> / {len(v)} villages</small>",
         "By the team’s village estimate", PC["AAP"])
@@ -298,13 +299,12 @@ with tabs[0]:
             fig.update_layout(title="Party support — team’s village estimate (weighted by voters)")
             chart(fig, legend=False)
     with c2:
-        grp = pd.Series({p: v[f"grp_{p}"].sum() for p in V.PARTY_ORDER})
-        grp = grp[grp > 0]
-        if len(grp):
-            fig = go.Figure(go.Bar(x=grp.index, y=grp.values, marker_color=[PC.get(p, "#999") for p in grp.index],
-                                   text=[f"{int(x)} ({x / grp.sum():.0%})" for x in grp.values], textposition="outside"))
-            fig.update_yaxes(title="People", range=[0, grp.max() * 1.2])
-            fig.update_layout(title="What the people we met said (head count)")
+        lc = v.lead[v.lead != "—"].value_counts()
+        if len(lc):
+            fig = go.Figure(go.Bar(x=lc.index, y=lc.values, marker_color=[PC.get(p, "#999") for p in lc.index],
+                                   text=[f"{int(x)} villages" for x in lc.values], textposition="outside"))
+            fig.update_yaxes(title="Villages", range=[0, lc.max() * 1.25])
+            fig.update_layout(title="Which party is ahead, village count")
             chart(fig, legend=False)
 
     st.markdown("### Village by village")
@@ -319,7 +319,7 @@ with tabs[0]:
     fig.update_yaxes(autorange="reversed"); fig.update_xaxes(title="%", range=[0, 100])
     chart(fig, h=max(380, 26 * len(order) + 140))
     st.markdown("<div class='note'>Teams write support in different ways (‘APP 60%’, ‘30 app’, ‘AAP-15’). The dashboard reads "
-                "them all and scales each village to 100%. Where a team wrote head counts instead of %, those are scaled too.</div>",
+                "them all and scales each village to 100%.</div>",
                 unsafe_allow_html=True)
 
 # ================================================================ VILLAGES
@@ -353,7 +353,7 @@ with tabs[1]:
         kpi(c[2], "Ahead", r.lead, "Team’s estimate", PC.get(r.lead, NAVY))
         kpi(c[3], "Surveyed by", r.team_short, f"{r.timestamp:%d %b %Y}" if pd.notna(r.timestamp) else "")
         st.write("")
-        show = ["group_support", "village_support", "why", "shift", "problems", "remarks_party", "sarpanch",
+        show = ["village_support", "why", "shift", "problems", "remarks_party", "sarpanch",
                 "sarpanch_work", "panches", "influencers", "pop_voters", "communities", "abroad", "facilities",
                 "remarks_village"]
         rows = "".join(
