@@ -275,7 +275,7 @@ with tabs[0]:
     section("Where the halka stands", SURVEY_LIVE)
     est = weighted_estimate(v)
     booths_cov = len({b for bl in v.booths for b in bl})
-    c = st.columns(5)
+    c = st.columns(4)
     kpi(c[0], "Villages surveyed", f"{len(v)}" + (f"<small> / {TOTAL_VILLAGES}</small>" if TOTAL_VILLAGES else ""),
         f"{booths_cov} booths covered")
     kpi(c[1], "Voters in these villages", fmt(v.voters.sum()) if v.voters.notna().any() else "—",
@@ -283,10 +283,7 @@ with tabs[0]:
     top_issue = v.issues.explode().dropna().value_counts()
     kpi(c[2], "Biggest problem", top_issue.index[0] if len(top_issue) else "—",
         f"raised in {top_issue.iloc[0]} of {len(v)} villages" if len(top_issue) else "", GOLD)
-    lead_counts = v.lead.value_counts()
-    kpi(c[3], "AAP ahead in", f"{int(lead_counts.get('AAP', 0))}<small> / {len(v)} villages</small>",
-        "By the team’s village estimate", PC["AAP"])
-    kpi(c[4], "Villages that mention Harjot ji", f"{int(v.mentions_cand.sum())}<small> / {len(v)}</small>",
+    kpi(c[3], "Villages that mention Harjot ji", f"{int(v.mentions_cand.sum())}<small> / {len(v)}</small>",
         "Visits, connect, help — see ‘Harjot ji & votes’", MAROON)
 
     st.write("")
