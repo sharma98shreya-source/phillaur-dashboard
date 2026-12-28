@@ -196,7 +196,7 @@ if not SOCIAL_LIVE:
     posts = demo_posts
 
 TOTAL_VILLAGES = int(secret("total_villages", 0) or 0)
-POLL_DEFAULT = date(2027, 2, 8)
+POLL_DEFAULT = date(2027, 2, 20)
 PC = V.PARTY_COLORS
 MAIN = ["AAP", "INC", "BSP", "SAD", "BJP"]
 
@@ -210,7 +210,7 @@ with st.sidebar:
     pick_team = st.multiselect("Teams", teams, placeholder="All teams")
     pick_v = st.multiselect("Villages", sorted(vs.village.unique()), placeholder="All villages")
     poll_date = st.date_input("Polling day", POLL_DEFAULT, min_value=date(2027, 1, 15), max_value=date(2027, 4, 30),
-                              format="DD/MM/YYYY", help="Not announced yet. Change it the day the ECI announces.")
+                              format="DD/MM/YYYY", help="Polling day: 20 February 2027.")
     st.divider()
     st.markdown(f"Village survey: {tag(SURVEY_LIVE)}<br>Social media: {tag(SOCIAL_LIVE)}<br>Campaign clock: {tag(False)}",
                 unsafe_allow_html=True)
@@ -225,7 +225,7 @@ if pick_team:
 if pick_v:
     v = v[v.village.isin(pick_v)]
 
-today = date.today()
+today = datetime.now(timezone(timedelta(hours=5, minutes=30))).date()  # India time, not the server’s
 days_left = (poll_date - today).days
 w = v.voters.fillna(v.voters.median() if v.voters.notna().any() else 1)
 
@@ -578,7 +578,7 @@ with tabs[8]:
     <div style="background:{NAVY};border-radius:6px;padding:18px 24px;font-family:Lato,'Segoe UI',sans-serif;color:#fff;
                 display:flex;align-items:center;gap:28px;flex-wrap:wrap">
       <div style="flex:1;min-width:220px"><div style="color:{GOLD};font-size:15px">ਚੋਣਾਂ ਤੱਕ · Time left to polling</div>
-        <div style="color:#C9CED6;font-size:13px;margin-top:4px">{poll_date:%A %d %B %Y}, 7:00 AM · assumed until the ECI announces</div></div>
+        <div style="color:#C9CED6;font-size:13px;margin-top:4px">{poll_date:%A %d %B %Y}, 7:00 AM · polls open at 7 AM</div></div>
       <div id="clk" style="display:flex;gap:14px"></div></div>
     <script>
       const target = {target_ms}; const box = document.getElementById('clk');
